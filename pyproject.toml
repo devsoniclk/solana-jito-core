@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "solana-jito-core"
+version = "0.1.0"
+description = "Lightweight Python SDK for building, simulating, and broadcasting sandwich-proof atomic transaction bundles to Jito Block Engine"
+readme = "README.md"
+authors = [{ name = "Lakshitha Dananjaya", email = "devsoniclk@users.noreply.github.com" }]
+license = "MIT"
+dependencies = []
+requires-python = ">=3.9"
+
+[project.scripts]
+jito-core = "solana_jito_core.cli:main"
