@@ -19,7 +19,7 @@ Public Solana RPCs expose swap transactions directly to adversarial searchers wh
 ### Installation
 
 ```bash
-pip install solana-jito-core
+pip install "git+https://github.com/devsoniclk/solana-jito-core.git"
 ```
 
 ---
