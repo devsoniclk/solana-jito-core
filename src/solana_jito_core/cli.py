@@ -18,6 +18,8 @@ def main():
         res = TipOptimizer.calculate_tip(args.tier)
         print(json.dumps(res, indent=2))
     elif args.command == "simulate":
+        if not 1 <= args.txs <= JitoBundle.MAX_BUNDLE_TXS:
+            parser.error(f"--txs must be between 1 and {JitoBundle.MAX_BUNDLE_TXS}")
         bundle = JitoBundle()
         for i in range(args.txs):
             bundle.add_transaction(f"mock_tx_payload_signature_data_{i}")

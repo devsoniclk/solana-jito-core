@@ -13,11 +13,22 @@ JITO_TIP_ACCOUNTS = [
     "3AVi9Tg9Uo68tJfuvoKvqKNWKkC5wPdSSdeBnizKZ6jT"
 ]
 
+ENCODINGS = ("base58", "base64")
+
+
 class JitoBundle:
-    """Atomic transaction bundle for Jito Block Engine."""
+    """Atomic transaction bundle for Jito Block Engine.
+
+    Add fully signed, serialized transactions. Jito reads them as base58
+    unless the request says otherwise, so pass encoding="base64" when the
+    transactions are base64 (Jito recommends base64; base58 is deprecated).
+    """
     MAX_BUNDLE_TXS = 5
 
-    def __init__(self):
+    def __init__(self, encoding: Optional[str] = None):
+        if encoding is not None and encoding not in ENCODINGS:
+            raise ValueError(f"encoding must be one of {ENCODINGS}, got {encoding!r}")
+        self.encoding = encoding
         self.transactions: List[str] = [] # base58 or base64 serialized txs
         self.tip_lamports: int = 10_000 # default 0.00001 SOL
         self.selected_tip_account: str = JITO_TIP_ACCOUNTS[0]
@@ -28,6 +39,13 @@ class JitoBundle:
         self.transactions.append(serialized_tx)
 
     def set_tip(self, lamports: int, account_index: int = 0) -> None:
+        """Record the tip amount (at least 1000 lamports) and the tip account to pay.
+
+        This does not add the tip to the bundle. Jito only considers a bundle
+        that pays a tip, so one of your signed transactions must include a SOL
+        transfer of tip_lamports to selected_tip_account. Do not put the tip
+        account in an address lookup table.
+        """
         self.tip_lamports = max(1000, lamports)
         self.selected_tip_account = JITO_TIP_ACCOUNTS[account_index % len(JITO_TIP_ACCOUNTS)]
 
@@ -36,7 +54,7 @@ class JitoBundle:
             "jsonrpc": "2.0",
             "id": 1,
             "method": "sendBundle",
-            "params": [self.transactions]
+            "params": [self.transactions, {"encoding": self.encoding}] if self.encoding else [self.transactions]
         }
 
 class TipOptimizer:
